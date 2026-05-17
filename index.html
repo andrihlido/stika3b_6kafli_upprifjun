@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stika 3b – Kafli 6: Almenn brot og prósent – Upprifjun</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fdf8f0;
+  --card: #ffffff;
+  --primary: #7c3aed;
+  --primary-light: #ede9fe;
+  --primary-dark: #5b21b6;
+  --accent: #f59e0b;
+  --accent-light: #fef3c7;
+  --success: #10b981;
+  --success-light: #d1fae5;
+  --error: #ef4444;
+  --error-light: #fee2e2;
+  --text: #1e293b;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --cat1: #7c3aed;
+  --cat2: #2563eb;
+  --cat3: #0891b2;
+  --cat4: #059669;
+  --cat5: #d97706;
+  --cat6: #dc2626;
+  --cat7: #be185d;
+  --cat8: #4f46e5;
+  --shadow: 0 4px 24px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.11);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+
+.hero {
+  background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 40%, #a78bfa 100%);
+  color: white; padding: 3rem 1.5rem 2.5rem; text-align: center; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle at 25% 75%, rgba(255,255,255,0.06) 0%, transparent 50%),
+              radial-gradient(circle at 75% 25%, rgba(255,255,255,0.05) 0%, transparent 50%);
+}
+.hero h1 { font-family: 'Fredoka One', cursive; font-size: clamp(1.8rem, 5vw, 2.8rem); margin-bottom: 0.3rem; position: relative; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+.hero p { font-size: 1.05rem; opacity: 0.9; position: relative; }
+.hero .subtitle { font-weight: 700; font-size: 1.2rem; margin-top: 0.2rem; opacity: 1; }
+.container { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+
+.score-bar {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 1rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center;
+  gap: 1rem; flex-wrap: wrap; position: sticky; top: 0.5rem; z-index: 50;
+}
+.score-bar .label { font-weight: 700; color: var(--text-light); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.score-bar .score { font-family: 'Fredoka One', cursive; font-size: 1.5rem; color: var(--primary); }
+.score-bar .bar-wrap { flex: 1; min-width: 120px; height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
+.score-bar .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--success)); border-radius: 5px; transition: width 0.6s cubic-bezier(0.22,1,0.36,1); width: 0%; }
+.score-bar .reset-btn { background: var(--error-light); color: var(--error); border: none; padding: 0.4rem 1rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+.score-bar .reset-btn:hover { background: var(--error); color: white; }
+
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.cat-card {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 1.5rem; cursor: pointer; transition: all 0.3s cubic-bezier(0.22,1,0.36,1);
+  border-left: 5px solid var(--cat-color, var(--primary)); position: relative; overflow: hidden;
+}
+.cat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.cat-card .cat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.cat-card h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 0.3rem; }
+.cat-card .cat-desc { font-size: 0.85rem; color: var(--text-light); }
+.cat-card .cat-progress { margin-top: 0.8rem; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.cat-card .cat-progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s; width: 0%; }
+.cat-card .cat-count { font-size: 0.75rem; color: var(--text-light); margin-top: 0.4rem; font-weight: 600; }
+
+.back-btn { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--card); border: 2px solid var(--border); padding: 0.5rem 1.2rem; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; font-size: 0.95rem; color: var(--text); transition: all 0.2s; margin-bottom: 1rem; }
+.back-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+.concept-box { background: linear-gradient(135deg, var(--primary-light) 0%, #fef3c7 100%); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; border: 2px solid rgba(124,58,237,0.12); }
+.concept-box h3 { font-family: 'Fredoka One', cursive; color: var(--primary-dark); margin-bottom: 0.6rem; font-size: 1.15rem; }
+.concept-box .formula { background: white; border-radius: var(--radius-sm); padding: 0.7rem 1.1rem; margin: 0.5rem 0; font-size: 1.05rem; font-weight: 700; text-align: center; color: var(--primary-dark); border: 2px dashed rgba(124,58,237,0.18); }
+.concept-box p { font-size: 0.95rem; color: #334155; }
+
+.exercise-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 1rem; overflow: hidden; }
+.exercise-header { padding: 1.2rem 1.5rem; cursor: pointer; display: flex; align-items: center; gap: 0.8rem; transition: background 0.2s; }
+.exercise-header:hover { background: #f8fafc; }
+.exercise-num { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; color: white; flex-shrink: 0; }
+.exercise-title { flex: 1; font-weight: 700; font-size: 0.95rem; }
+.exercise-status { font-size: 1.2rem; }
+.exercise-body { display: none; padding: 0 1.5rem 1.5rem; }
+.exercise-body.open { display: block; animation: slideDown 0.3s ease; }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+.exercise-question { font-size: 1rem; margin-bottom: 1rem; line-height: 1.7; color: #334155; }
+.frac { display: inline-block; text-align: center; vertical-align: middle; margin: 0 0.15em; }
+.frac-num { display: block; border-bottom: 2px solid currentColor; padding: 0 0.2em 0.1em; font-weight: 700; line-height: 1.2; }
+.frac-den { display: block; padding: 0.1em 0.2em 0; font-weight: 700; line-height: 1.2; }
+
+.input-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.8rem; }
+.input-row label { font-weight: 700; font-size: 0.9rem; min-width: 30px; }
+.answer-input { border: 2px solid var(--border); border-radius: var(--radius-sm); padding: 0.6rem 1rem; font-size: 1rem; font-family: 'Nunito', sans-serif; font-weight: 600; width: 140px; transition: border-color 0.2s; outline: none; }
+.answer-input:focus { border-color: var(--primary); }
+.answer-input.correct { border-color: var(--success); background: var(--success-light); }
+.answer-input.wrong { border-color: var(--error); background: var(--error-light); }
+.unit-label { font-size: 0.9rem; color: var(--text-light); font-weight: 600; }
+
+.btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.8rem; }
+.btn { border: none; border-radius: var(--radius-sm); padding: 0.6rem 1.2rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; font-family: 'Nunito', sans-serif; transition: all 0.2s; }
+.btn-check { background: var(--primary); color: white; }
+.btn-check:hover { background: var(--primary-dark); }
+.btn-hint { background: var(--accent-light); color: #92400e; }
+.btn-hint:hover { background: #fde68a; }
+
+.feedback { margin-top: 1rem; border-radius: var(--radius-sm); padding: 1rem 1.2rem; font-size: 0.9rem; line-height: 1.6; display: none; }
+.feedback.show { display: block; animation: slideDown 0.3s ease; }
+.feedback.correct { background: var(--success-light); border: 2px solid #6ee7b7; color: #065f46; }
+.feedback.wrong { background: var(--error-light); border: 2px solid #fca5a5; color: #991b1b; }
+.feedback .fb-title { font-weight: 800; margin-bottom: 0.3rem; }
+
+.hint-box { margin-top: 0.8rem; background: var(--accent-light); border: 2px solid #fcd34d; border-radius: var(--radius-sm); padding: 0.8rem 1rem; font-size: 0.9rem; color: #78350f; display: none; }
+.hint-box.show { display: block; animation: slideDown 0.3s ease; }
+.hint-box .hint-title { font-weight: 800; margin-bottom: 0.2rem; }
+
+.glossary-term { text-decoration: underline dotted; text-decoration-color: var(--primary); text-underline-offset: 3px; cursor: help; color: var(--primary-dark); font-weight: 700; position: relative; }
+.glossary-popup { display: none; position: fixed; background: #1e293b; color: white; padding: 0.8rem 1.1rem; border-radius: var(--radius-sm); font-size: 0.85rem; max-width: 320px; z-index: 999; box-shadow: var(--shadow-lg); line-height: 1.5; font-weight: 600; pointer-events: none; }
+.glossary-popup.show { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.difficulty { display: inline-block; font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; margin-left: 0.5rem; vertical-align: middle; }
+.diff-easy { background: #d1fae5; color: #065f46; }
+.diff-medium { background: #fef3c7; color: #92400e; }
+.diff-hard { background: #fee2e2; color: #991b1b; }
+.hidden { display: none !important; }
+@media (max-width: 600px) { .cat-grid { grid-template-columns: 1fr; } .score-bar { flex-direction: column; align-items: stretch; text-align: center; } .answer-input { width: 110px; } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🧮 Almenn brot og prósent</h1>
+  <p class="subtitle">Stika 3b – Kafli 6</p>
+  <p>Æfðu þig og rifjaðu upp helstu hugtök og aðferðir</p>
+</div>
+
+<div class="container">
+  <div class="score-bar">
+    <div><div class="label">Framvinda</div><div class="score" id="scoreText">0 / 0</div></div>
+    <div class="bar-wrap"><div class="bar-fill" id="scoreBar"></div></div>
+    <button class="reset-btn" onclick="resetAll()">Byrja aftur</button>
+  </div>
+  <div id="mainMenu"><div class="cat-grid" id="catGrid"></div></div>
+  <div id="catView" class="hidden">
+    <button class="back-btn" onclick="goBack()">← Til baka</button>
+    <div id="catContent"></div>
+  </div>
+</div>
+<div class="glossary-popup" id="glossaryPopup"></div>
+
+<script>
+function F(n,d){ return `<span class="frac"><span class="frac-num">${n}</span><span class="frac-den">${d}</span></span>`; }
+
+const glossary = {
+  'almennt brot': `Almennt brot samanstendur af teljara (talan efst) og nefnara (talan neðst). Dæmi: ${F(3,4)} — teljari er 3 og nefnari er 4.`,
+  'teljari': 'Teljari er efri tala brotsins. Hann segir til um hve marga hluta við höfum.',
+  'nefnari': 'Nefnari er neðri tala brotsins. Hann segir til um hve mörgum hlutum heildinni er skipt í.',
+  'jafngild brot': `Jafngild brot eru brot sem tákna sama hluta af heild, t.d. ${F(1,2)} = ${F(2,4)} = ${F(3,6)}.`,
+  'lenging': 'Þegar almennt brot er lengt eru teljari og nefnari margfaldaðir með sömu tölu. Gildið breytist ekki.',
+  'stytting': 'Þegar almennt brot er stytt er deilt í teljara og nefnara með sömu tölu. Gildið breytist ekki.',
+  'samnefnari': 'Samnefnari er sameiginlegur nefnari tveggja eða fleiri brota. Brot þurfa að vera samnefnd til að leggja þau saman eða draga frá.',
+  'prósent': 'Prósent þýðir hundraðshluti (af hundraði). 1% = 1/100. Dæmi: 25% = 25/100 = 0,25.',
+  'afsláttur': 'Afsláttur er lækkun á verði. Ef vara kostar 1000 kr. og afsláttur er 20% þá er afslátturinn 200 kr.',
+  'tugabrot': 'Tugabrot er brot þar sem nefnarinn er 10, 100, 1000 o.s.frv. Skrifað með kommu: 0,25 = 25/100.'
+};
+
+const categories = [
+  {
+    id: 'jafngild',
+    icon: '🟰',
+    title: 'Jafngild brot',
+    desc: 'Lenging og stytting almennra brota',
+    color: 'var(--cat1)',
+    concept: {
+      title: '🟰 Jafngild brot – lenging og stytting',
+      formulas: [
+        `Lenging: ${F(3,4)} = ${F('3·25','4·25')} = ${F(75,100)}`,
+        `Stytting: ${F(75,100)} = ${F('75÷25','100÷25')} = ${F(3,4)}`
+      ],
+      text: `Þegar <span class="glossary-term" data-term="almennt brot">almennt brot</span> er <span class="glossary-term" data-term="lenging">lengt</span> eru <span class="glossary-term" data-term="teljari">teljari</span> og <span class="glossary-term" data-term="nefnari">nefnari</span> margfaldaðir með sömu tölu. Þegar brot er <span class="glossary-term" data-term="stytting">stytt</span> er deilt í teljara og nefnara með sömu tölu. Gildið breytist ekki.`
+    },
+    exercises: [
+      { q: `Lengdu brotið ${F(6,9)} með 4. Skrifaðu nýjan teljara.`, inputs:[{label:'Teljari:', unit:''}], answers:[24], hint:'Þegar við lengjum margföldum við teljara og nefnara með sömu tölu.', explain:`${F(6,9)} lengt með 4: teljari = 6 · 4 = 24, nefnari = 9 · 4 = 36. Brotið verður ${F(24,36)}.`, diff:'easy' },
+      { q: `Lengdu brotið ${F(8,25)} með 4. Skrifaðu nýjan nefnara.`, inputs:[{label:'Nefnari:', unit:''}], answers:[100], hint:'Margfaldaðu nefnarann með 4.', explain:`${F(8,25)} lengt með 4: nefnari = 25 · 4 = 100. Brotið verður ${F(32,100)}.`, diff:'easy' },
+      { q: `Fullstyttu brotið ${F(20,35)}. Skrifaðu teljara og nefnara.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[4,7], hint:'Finndu stærstu töluna sem gengur bæði upp í 20 og 35 og deildu bæði í teljara og nefnara með henni.', explain:`Stærsta talan sem gengur upp í 20 og 35 er 5. ${F(20,35)} = ${F('20÷5','35÷5')} = ${F(4,7)}.`, diff:'easy' },
+      { q: `Fullstyttu brotið ${F(45,100)}. Skrifaðu teljara og nefnara.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[9,20], hint:'Hvað gengur bæði upp í 45 og 100?', explain:`${F(45,100)} = ${F('45÷5','100÷5')} = ${F(9,20)}.`, diff:'easy' },
+      { q: `Fullstyttu brotið ${F(180,300)}. Skrifaðu teljara og nefnara.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[3,5], hint:'Prófaðu að deila með stórum tölum, t.d. 10 fyrst, síðan áfram.', explain:`${F(180,300)} = ${F('180÷60','300÷60')} = ${F(3,5)}. Hægt er að stytta í skrefum: fyrst með 10, svo með 6.`, diff:'medium' },
+      { q: `Fullstyttu brotið ${F(1500,3600)}. Skrifaðu teljara og nefnara.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[5,12], hint:'Byrjaðu á að deila bæði í teljara og nefnara með 100, síðan styttu áfram.', explain:`${F(1500,3600)} → ${F(15,36)} → ${F(5,12)}. Stytt fyrst með 100, svo með 3.`, diff:'medium' }
+    ]
+  },
+  {
+    id: 'samlagning',
+    icon: '➕',
+    title: 'Samlagning og frádráttur',
+    desc: 'Reikna með almennum brotum',
+    color: 'var(--cat2)',
+    concept: {
+      title: '➕ Samlagning og frádráttur almennra brota',
+      formulas: [
+        'Samnefnd brot: leggðu saman / dragðu frá teljarana',
+        'Ósamnefnd brot: lengdu fyrst þannig að nefnararnir verði eins'
+      ],
+      text: `Þegar brot hafa sama <span class="glossary-term" data-term="nefnari">nefnara</span> (eru samnefnd) má leggja saman eða draga frá teljarana. Þegar brot eru ósamnefnd þarf fyrst að finna <span class="glossary-term" data-term="samnefnari">samnefnara</span> og lengja brotin.`
+    },
+    exercises: [
+      { q: `Reiknaðu ${F(3,5)} + ${F(1,5)}.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[4,5], hint:'Brotin hafa sama nefnara. Leggðu teljarana saman.', explain:`${F(3,5)} + ${F(1,5)} = ${F(4,5)}. Nefnarinn helst óbreyttur.`, diff:'easy' },
+      { q: `Reiknaðu ${F(11,12)} − ${F(9,12)}. Styttu svarið.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[1,6], hint:'Dragðu teljarana frá hvor öðrum og prófaðu svo hvort hægt sé að stytta svarið.', explain:`${F(11,12)} − ${F(9,12)} = ${F(2,12)} = ${F(1,6)}. Stytt með 2.`, diff:'easy' },
+      { q: `Reiknaðu ${F(3,4)} − ${F(2,8)}. Styttu svarið ef hægt er.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[1,2], hint:'Brotin eru ósamnefnd. Finndu samnefnara (tölu sem bæði 4 og 8 ganga upp í) og lengdu.', explain:`${F(3,4)} = ${F(6,8)}. Þá er ${F(6,8)} − ${F(2,8)} = ${F(4,8)} = ${F(1,2)}.`, diff:'medium' },
+      { q: `Reiknaðu ${F(2,5)} − ${F(1,4)}. Skrifaðu svarið.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[3,20], hint:'Finndu samnefnara fyrir 5 og 4. Lengdu bæði brot þannig að nefnararnir verði eins.', explain:`Samnefnari er 20. ${F(2,5)} = ${F(8,20)} og ${F(1,4)} = ${F(5,20)}. ${F(8,20)} − ${F(5,20)} = ${F(3,20)}.`, diff:'medium' },
+      { q: `Reiknaðu ${F(12,20)} + ${F(9,15)} − ${F(6,30)}. Styttu svarið.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[4,5], hint:'Finndu sameiginlegan nefnara fyrir 20, 15 og 30. Lengdu öll brot og reiknaðu.', explain:`Samnefnari er 60. ${F(36,60)} + ${F(36,60)} − ${F(12,60)} = ${F(48,60)} = ${F(4,5)}.`, diff:'hard' }
+    ]
+  },
+  {
+    id: 'margfoldun',
+    icon: '✖️',
+    title: 'Margföldun brota',
+    desc: 'Brot sinnum tala og brot sinnum brot',
+    color: 'var(--cat3)',
+    concept: {
+      title: '✖️ Margföldun almennra brota',
+      formulas: [
+        `Heiltala sinnum brot: 5 · ${F(3,8)} = ${F('5·3',8)} = ${F(15,8)}`,
+        `Brot sinnum brot: ${F(3,4)} · ${F(2,7)} = ${F('3·2','4·7')} = ${F(6,28)}`
+      ],
+      text: `Þegar <span class="glossary-term" data-term="almennt brot">almennt brot</span> er margfaldað með heilli tölu margföldum við teljarann. Þegar tvö brot eru margfölduð saman margföldum við teljara með teljara og nefnara með nefnara. Styttið svarið ef hægt er.`
+    },
+    exercises: [
+      { q: `Reiknaðu ${F(1,5)} · 35.`, inputs:[{label:'Svar:', unit:''}], answers:[7], hint:'Margfaldaðu teljarann með 35 og deildu svo í útkomunni með nefnaranum.', explain:`${F(1,5)} · 35 = ${F(35,5)} = 7.`, diff:'easy' },
+      { q: `Reiknaðu ${F(3,8)} · 48.`, inputs:[{label:'Svar:', unit:''}], answers:[18], hint:'Margfaldaðu teljarann með 48, deildu svo í útkomunni með nefnaranum.', explain:`${F(3,8)} · 48 = ${F(144,8)} = 18.`, diff:'easy' },
+      { q: `Reiknaðu ${F(2,3)} · ${F(1,4)}. Styttu svarið ef hægt er.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[1,6], hint:'Margfaldaðu teljara með teljara og nefnara með nefnara. Styttu svarið.', explain:`${F(2,3)} · ${F(1,4)} = ${F(2,12)} = ${F(1,6)}. Stytt með 2.`, diff:'easy' },
+      { q: `Reiknaðu ${F(6,11)} · ${F(5,12)}. Styttu svarið.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[5,22], hint:'Margfaldaðu teljara saman og nefnara saman. Prófaðu síðan hvort hægt sé að stytta.', explain:`${F(6,11)} · ${F(5,12)} = ${F(30,132)} = ${F(5,22)}. Stytt með 6.`, diff:'medium' },
+      { q: `Reiknaðu ${F(8,25)} · ${F(15,32)}. Styttu svarið.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[3,20], hint:'Margfaldaðu og styttu. Gott er að athuga hvort hægt sé að stytta áður en þú margfaldar.', explain:`${F(8,25)} · ${F(15,32)} = ${F(120,800)} = ${F(3,20)}. Stytt með 40.`, diff:'medium' }
+    ]
+  },
+  {
+    id: 'brot_heild',
+    icon: '🍰',
+    title: 'Brot af tölu',
+    desc: 'Finna hluta af heilum fjölda',
+    color: 'var(--cat4)',
+    concept: {
+      title: '🍰 Brot sem hluti af heild',
+      formulas: [
+        `${F(1,4)} af 36 → 36 ÷ 4 = 9`,
+        `${F(2,3)} af 36 → (36 ÷ 3) · 2 = 24`
+      ],
+      text: `Til að finna brot af tölu: deilum fyrst heildinni með nefnaranum til að finna einn hluta, margföldum svo með teljaranum.`
+    },
+    exercises: [
+      { q: `Í möppu eru 36 fótboltamyndir. ${F(1,4)} af myndunum er af íslenskum leikmönnum. Hvað eru þær margar?`, inputs:[{label:'', unit:'myndir'}], answers:[9], hint:'Deildu 36 með nefnaranum (4).', explain:`${F(1,4)} af 36 = 36 ÷ 4 = 9 myndir.`, diff:'easy' },
+      { q: `Í möppu eru 36 fótboltamyndir. ${F(1,3)} af myndunum er af enskum leikmönnum. Hvað eru þær margar?`, inputs:[{label:'', unit:'myndir'}], answers:[12], hint:'Deildu heildinni með nefnaranum.', explain:`${F(1,3)} af 36 = 36 ÷ 3 = 12 myndir.`, diff:'easy' },
+      { q: `Dagur á 600 kr. og notar ${F(2,3)} af peningunum. Hve margar krónur notar hann?`, inputs:[{label:'', unit:'kr.'}], answers:[400], hint:'Finndu fyrst þriðjung af 600 og margfaldaðu svo með 2.', explain:`${F(1,3)} af 600 = 200. ${F(2,3)} af 600 = 2 · 200 = 400 kr.`, diff:'easy' },
+      { q: `Reiknaðu ${F(3,4)} · 20.`, inputs:[{label:'Svar:', unit:''}], answers:[15], hint:'Deildu 20 með nefnaranum (4) og margfaldaðu svo með teljaranum (3).', explain:`20 ÷ 4 = 5. 5 · 3 = 15.`, diff:'medium' },
+      { q: `Reiknaðu ${F(7,10)} · 30.`, inputs:[{label:'Svar:', unit:''}], answers:[21], hint:'Deildu 30 með 10 og margfaldaðu svo með 7.', explain:`30 ÷ 10 = 3. 3 · 7 = 21.`, diff:'medium' }
+    ]
+  },
+  {
+    id: 'prosent_grunnur',
+    icon: '💯',
+    title: 'Prósent – grunnatriði',
+    desc: 'Tengsl prósenta, brota og tugabrota',
+    color: 'var(--cat5)',
+    concept: {
+      title: '💯 Prósent – almenn brot – tugabrot',
+      formulas: [
+        `<span class="glossary-term" data-term="prósent">Prósent</span> þýðir hundraðshluti: 1% = ${F(1,100)} = 0,01`,
+        `24% = ${F(24,100)} = 0,24`
+      ],
+      text: `Hægt er að breyta milli <span class="glossary-term" data-term="prósent">prósenta</span>, almennra brota og <span class="glossary-term" data-term="tugabrot">tugabrota</span>. 50% = ${F(1,2)} = 0,50. 25% = ${F(1,4)} = 0,25.`
+    },
+    exercises: [
+      { q: 'Skráðu 90% sem tugabrot.', inputs:[{label:'', unit:''}], answers:[0.9], hint:'Prósent þýðir hundraðshluti. Deildu prósentatölunni með 100.', explain:'90% = 90 ÷ 100 = 0,90.', diff:'easy' },
+      { q: `Skráðu 75% sem almennt brot og styttu. Skrifaðu teljara og nefnara.`, inputs:[{label:'Teljari:', unit:''},{label:'Nefnari:', unit:''}], answers:[3,4], hint:'75% = 75/100. Styttu brotið eins mikið og hægt er.', explain:`75% = ${F(75,100)} = ${F(3,4)}. Stytt með 25.`, diff:'easy' },
+      { q: `Skráðu 150% sem tugabrot.`, inputs:[{label:'', unit:''}], answers:[1.5], hint:'Deildu 150 með 100. Prósent geta verið stærri en 100%.', explain:'150% = 150 ÷ 100 = 1,50.', diff:'medium' },
+      { q: `Lengdu brotið ${F(1,4)} og skráðu sem prósent.`, inputs:[{label:'', unit:'%'}], answers:[25], hint:'Lengdu brotið þannig að nefnarinn verði 100. Teljarinn er þá prósentatalan.', explain:`${F(1,4)} = ${F(25,100)} = 25%.`, diff:'easy' },
+      { q: `Lengdu brotið ${F(13,20)} og skráðu sem prósent.`, inputs:[{label:'', unit:'%'}], answers:[65], hint:'Hvaða tölu þarftu að margfalda 20 með til að fá 100? Margfaldaðu teljarann með sömu tölu.', explain:`${F(13,20)} = ${F(65,100)} = 65%.`, diff:'medium' },
+      { q: `Er 25% meira en ${F(1,4)}? Svaraðu „já" eða „nei".`, inputs:[{label:'', unit:''}], answers:['nei'], hint:'Breyttu 25% í almennt brot og berðu saman.', explain:`25% = ${F(25,100)} = ${F(1,4)}. Þau eru jöfn, svo svarið er nei.`, diff:'easy', textMode:true }
+    ]
+  },
+  {
+    id: 'prosent_reikn',
+    icon: '🏷️',
+    title: 'Prósentureikningur',
+    desc: 'Reikna prósent af upphæðum',
+    color: 'var(--cat6)',
+    concept: {
+      title: '🏷️ Prósentureikningur',
+      formulas: [
+        'Finndu 1%: deildu heildinni með 100',
+        'Margfaldaðu 1% með prósentatölunni'
+      ],
+      text: `Til að reikna <span class="glossary-term" data-term="prósent">prósent</span> af upphæð: Finndu fyrst hvað 1% er (deildu með 100), margfaldaðu svo með prósentatölunni. Eða: breyttu prósentinu í <span class="glossary-term" data-term="tugabrot">tugabrot</span> og margfaldaðu.`
+    },
+    exercises: [
+      { q: 'Hvað eru 25% af 300 kr.?', inputs:[{label:'', unit:'kr.'}], answers:[75], hint:'Finndu fyrst 1% af 300 (deildu með 100). Margfaldaðu svo með 25.', explain:'1% af 300 = 3. 25 · 3 = 75 kr.', diff:'easy' },
+      { q: 'Hvað eru 50% af 500 kr.?', inputs:[{label:'', unit:'kr.'}], answers:[250], hint:'50% er helmingur. Deildu með 2.', explain:'50% af 500 = 500 ÷ 2 = 250 kr.', diff:'easy' },
+      { q: 'Hvað eru 15% af 2400 kr.?', inputs:[{label:'', unit:'kr.'}], answers:[360], hint:'Finndu 1% (deildu með 100) og margfaldaðu svo með 15.', explain:'1% af 2400 = 24. 15 · 24 = 360 kr.', diff:'medium' },
+      { q: 'Hvað eru 75% af 500 kr.?', inputs:[{label:'', unit:'kr.'}], answers:[375], hint:'75% er þrír fjórðu hlutar. Þú getur líka fundið 1% og margfaldað.', explain:'1% af 500 = 5. 75 · 5 = 375 kr. (Eða: 500 · 0,75 = 375 kr.)', diff:'medium' },
+      { q: `Pennaveski kostaði 1800 kr. Dagur fékk 15% <span class="glossary-term" data-term="afsláttur">afslátt</span>. Hvað þurfti hann að borga?`, inputs:[{label:'', unit:'kr.'}], answers:[1530], hint:'Reiknaðu fyrst afsláttinn (15% af 1800) og dragðu hann svo frá heildarverðinu.', explain:'15% af 1800: 1% = 18, 15% = 270. Dagur borgar: 1800 − 270 = 1530 kr.', diff:'medium' }
+    ]
+  },
+  {
+    id: 'hve_morg',
+    icon: '📊',
+    title: 'Hve mörg prósent?',
+    desc: 'Finna prósentutölu þegar hluti og heild eru þekkt',
+    color: 'var(--cat7)',
+    concept: {
+      title: '📊 Hve mörg prósent?',
+      formulas: [
+        'Prósent = (hluti ÷ heild) · 100',
+        'Eða: skrifaðu sem brot og breyttu í hundraðshluta'
+      ],
+      text: `Til að finna hve mörg prósent hluti er af heild: deildu hlutanum með heildinni og margfaldaðu með 100. Eða: skrifaðu sem brot, lengdu til að nefnarinn verði 100.`
+    },
+    exercises: [
+      { q: 'Hve mörg prósent eru 4 af 5?', inputs:[{label:'', unit:'%'}], answers:[80], hint:'Skrifaðu sem brot og breyttu í hundraðshluta. Hvað þarftu að margfalda 5 með til að fá 100?', explain:`${F(4,5)} = ${F(80,100)} = 80%.`, diff:'easy' },
+      { q: 'Hve mörg prósent eru 4 af 20?', inputs:[{label:'', unit:'%'}], answers:[20], hint:'Skrifaðu sem brot og lengdu til að nefnarinn verði 100.', explain:`${F(4,20)} = ${F(20,100)} = 20%.`, diff:'easy' },
+      { q: `Í bekkjardeild voru ${F(13,25)} af nemendunum stelpur. Hvað voru stelpurnar mörg prósent?`, inputs:[{label:'', unit:'%'}], answers:[52], hint:'Lengdu brotið þannig að nefnarinn verði 100.', explain:`${F(13,25)} = ${F(52,100)} = 52%.`, diff:'medium' },
+      { q: 'Í skóla voru 90 af 200 nemendum strákar. Hvað voru strákarnir mörg prósent?', inputs:[{label:'', unit:'%'}], answers:[45], hint:'Deildu 90 með 200 til að fá tugabrot og margfaldaðu svo með 100.', explain:'90 ÷ 200 = 0,45 = 45%.', diff:'medium' },
+      { q: `Af öllum nemendum skólans voru ${F(120,300)} strákar. Hvað voru strákarnir mörg prósent?`, inputs:[{label:'', unit:'%'}], answers:[40], hint:'Styttu brotið eða deildu teljara með nefnara og margfaldaðu með 100.', explain:`${F(120,300)} = 120 ÷ 300 = 0,40 = 40%.`, diff:'medium' }
+    ]
+  },
+  {
+    id: 'finna100',
+    icon: '🔍',
+    title: 'Að finna 100%',
+    desc: 'Finna heildina þegar hluti og prósent eru þekkt',
+    color: 'var(--cat8)',
+    concept: {
+      title: '🔍 Að finna 100%',
+      formulas: [
+        'Finndu 1%: deildu uppgefinni tölu með prósentatölunni',
+        'Margfaldaðu 1% með 100 til að fá heildina'
+      ],
+      text: 'Ef þú veist hve mikið ákveðið prósent er, getur þú fundið heildina (100%) með því að finna fyrst hvað 1% er og margfalda svo með 100.'
+    },
+    exercises: [
+      { q: 'Finndu 100% þegar 10% er 60.', inputs:[{label:'100% =', unit:''}], answers:[600], hint:'Ef 10% er 60, hvað er þá 1%? Margfaldaðu 1% svo með 100.', explain:'10% = 60, þá er 1% = 6. 100% = 6 · 100 = 600.', diff:'easy' },
+      { q: 'Finndu 100% þegar 20% er 80.', inputs:[{label:'100% =', unit:''}], answers:[400], hint:'Ef 20% er 80, hvað er þá 1%? Deildu 80 með 20.', explain:'1% = 80 ÷ 20 = 4. 100% = 4 · 100 = 400.', diff:'easy' },
+      { q: 'Finndu 100% þegar 25% er 300 kr.', inputs:[{label:'100% =', unit:'kr.'}], answers:[1200], hint:'25% er fjórði hluti. Ef fjórði hluti er 300, hvað er þá heildin?', explain:'25% = 300, þá er 100% = 300 · 4 = 1200 kr.', diff:'easy' },
+      { q: 'Finndu 100% þegar 15% er 75.', inputs:[{label:'100% =', unit:''}], answers:[500], hint:'Finndu 1% fyrst (deildu 75 með 15) og margfaldaðu svo með 100.', explain:'1% = 75 ÷ 15 = 5. 100% = 5 · 100 = 500.', diff:'medium' },
+      { q: 'Í plómukassa voru 15% af plómunum skemmdar. Þetta voru 30 plómur. Hve margar plómur voru í kassanum?', inputs:[{label:'', unit:'plómur'}], answers:[200], hint:'15% = 30 plómur. Finndu fyrst hvað 1% er og margfaldaðu svo með 100.', explain:'1% = 30 ÷ 15 = 2 plómur. 100% = 2 · 100 = 200 plómur.', diff:'medium' }
+    ]
+  }
+];
+
+// ============== STATE ==============
+let state = { correct: new Set(), attempted: new Set(), currentCat: null };
+const totalExercises = categories.reduce((s,c) => s + c.exercises.length, 0);
+
+function updateScore() {
+  const c = state.correct.size;
+  document.getElementById('scoreText').textContent = `${c} / ${totalExercises}`;
+  document.getElementById('scoreBar').style.width = `${(c/totalExercises)*100}%`;
+  document.querySelectorAll('.cat-card').forEach(card => {
+    const catId = card.dataset.cat;
+    const cat = categories.find(c => c.id === catId);
+    if(!cat) return;
+    let done = 0;
+    cat.exercises.forEach((_,i) => { if(state.correct.has(`${catId}-${i}`)) done++; });
+    const fill = card.querySelector('.cat-progress-fill');
+    const count = card.querySelector('.cat-count');
+    if(fill) fill.style.width = `${(done/cat.exercises.length)*100}%`;
+    if(count) count.textContent = `${done} af ${cat.exercises.length} rétt`;
+  });
+}
+
+function resetAll() {
+  if(!confirm('Ertu viss? Öll framvinda eyðist.')) return;
+  state.correct.clear(); state.attempted.clear(); updateScore();
+  document.querySelectorAll('.answer-input').forEach(inp => { inp.value=''; inp.className='answer-input'; });
+  document.querySelectorAll('.feedback').forEach(f => f.classList.remove('show'));
+  document.querySelectorAll('.hint-box').forEach(h => h.classList.remove('show'));
+  document.querySelectorAll('.exercise-status').forEach(s => s.textContent='');
+}
+
+function renderMenu() {
+  const grid = document.getElementById('catGrid');
+  grid.innerHTML = '';
+  categories.forEach(cat => {
+    const card = document.createElement('div');
+    card.className = 'cat-card'; card.dataset.cat = cat.id;
+    card.style.borderLeftColor = cat.color;
+    card.innerHTML = `<div class="cat-icon">${cat.icon}</div><h3>${cat.title}</h3><div class="cat-desc">${cat.desc}</div><div class="cat-progress"><div class="cat-progress-fill" style="background:${cat.color}"></div></div><div class="cat-count">0 af ${cat.exercises.length} rétt</div>`;
+    card.addEventListener('click', () => openCategory(cat.id));
+    grid.appendChild(card);
+  });
+}
+
+function openCategory(catId) {
+  state.currentCat = catId;
+  const cat = categories.find(c => c.id === catId);
+  document.getElementById('mainMenu').classList.add('hidden');
+  document.getElementById('catView').classList.remove('hidden');
+  const content = document.getElementById('catContent');
+  let html = `<div class="concept-box"><h3>${cat.concept.title}</h3>${cat.concept.formulas.map(f=>`<div class="formula">${f}</div>`).join('')}<p style="margin-top:0.6rem">${cat.concept.text}</p></div>`;
+  cat.exercises.forEach((ex,i) => {
+    const eid = `${catId}-${i}`;
+    const isDone = state.correct.has(eid);
+    const diffLabel = ex.diff==='easy'?'Auðvelt':ex.diff==='medium'?'Miðlungs':'Krefjandi';
+    html += `<div class="exercise-card" id="ex-${eid}"><div class="exercise-header" onclick="toggleExercise('${eid}')"><div class="exercise-num" style="background:${cat.color}">${i+1}</div><div class="exercise-title">Dæmi ${i+1} <span class="difficulty diff-${ex.diff}">${diffLabel}</span></div><div class="exercise-status" id="status-${eid}">${isDone?'✅':''}</div></div><div class="exercise-body" id="body-${eid}"><div class="exercise-question">${ex.q}</div>${ex.inputs.map((inp,j)=>`<div class="input-row"><label>${inp.label}</label><input class="answer-input" id="input-${eid}-${j}" type="${ex.textMode?'text':'number'}" step="any" placeholder="?" ${ex.textMode?'':'inputmode="decimal"'} onkeydown="if(event.key==='Enter')checkAnswer('${eid}')"><span class="unit-label">${inp.unit}</span></div>`).join('')}<div class="btn-row"><button class="btn btn-check" onclick="checkAnswer('${eid}')">Athuga ✓</button><button class="btn btn-hint" onclick="showHint('${eid}')">💡 Vísbending</button></div><div class="hint-box" id="hint-${eid}"><div class="hint-title">💡 Vísbending</div>${ex.hint}</div><div class="feedback" id="fb-${eid}"></div></div></div>`;
+  });
+  content.innerHTML = html;
+  attachGlossary();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function goBack() { document.getElementById('catView').classList.add('hidden'); document.getElementById('mainMenu').classList.remove('hidden'); state.currentCat=null; updateScore(); }
+function toggleExercise(eid) { document.getElementById(`body-${eid}`).classList.toggle('open'); }
+function showHint(eid) { document.getElementById(`hint-${eid}`).classList.add('show'); }
+
+function parseNum(str) { return parseFloat(str.replace(',','.')); }
+
+function checkAnswer(eid) {
+  const [catId, idx] = eid.split('-');
+  const cat = categories.find(c => c.id === catId);
+  const ex = cat.exercises[parseInt(idx)];
+  const fb = document.getElementById(`fb-${eid}`);
+  let allCorrect = true;
+  ex.inputs.forEach((inp,j) => {
+    const inputEl = document.getElementById(`input-${eid}-${j}`);
+    const val = inputEl.value.trim();
+    const expected = ex.answers[j];
+    let isCorrect = false;
+    if(ex.textMode) { isCorrect = val.toLowerCase() === String(expected).toLowerCase(); }
+    else { isCorrect = Math.abs(parseNum(val) - expected) < 0.05; }
+    inputEl.classList.remove('correct','wrong');
+    inputEl.classList.add(isCorrect?'correct':'wrong');
+    if(!isCorrect) allCorrect = false;
+  });
+  state.attempted.add(eid);
+  if(allCorrect) {
+    state.correct.add(eid);
+    document.getElementById(`status-${eid}`).textContent = '✅';
+    fb.className = 'feedback correct show';
+    fb.innerHTML = `<div class="fb-title">🎉 Rétt!</div>${ex.explain}`;
+  } else {
+    fb.className = 'feedback wrong show';
+    fb.innerHTML = `<div class="fb-title">❌ Ekki alveg rétt – reyndu aftur!</div><div style="margin-top:0.4rem"><strong>Aðferð:</strong> ${ex.explain}</div>`;
+  }
+  updateScore();
+}
+
+function attachGlossary() {
+  document.querySelectorAll('.glossary-term').forEach(el => {
+    const term = el.dataset.term;
+    if(!term || !glossary[term]) return;
+    const handler = e => {
+      const popup = document.getElementById('glossaryPopup');
+      popup.innerHTML = glossary[term];
+      popup.classList.add('show');
+      const rect = el.getBoundingClientRect();
+      let top = rect.bottom + 8, left = rect.left;
+      if(left+320>window.innerWidth) left=window.innerWidth-330;
+      if(left<10) left=10;
+      if(top+100>window.innerHeight) top=rect.top-60;
+      popup.style.top=top+'px'; popup.style.left=left+'px';
+    };
+    el.addEventListener('mouseenter', handler);
+    el.addEventListener('mouseleave', () => document.getElementById('glossaryPopup').classList.remove('show'));
+    el.addEventListener('click', e => {
+      const popup = document.getElementById('glossaryPopup');
+      if(popup.classList.contains('show')) { popup.classList.remove('show'); }
+      else { handler(e); setTimeout(()=>popup.classList.remove('show'),4000); }
+    });
+  });
+}
+
+renderMenu(); updateScore(); attachGlossary();
+</script>
+</body>
+</html>
